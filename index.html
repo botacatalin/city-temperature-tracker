@@ -3,452 +3,515 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
   <title>City Temperature Tracker</title>
+  <link rel="icon" href="data:," />
   <style>
     :root {
-      --bg: #f6f8fc;
-      --card: #ffffff;
-      --text: #172033;
-      --muted: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #dbeafe;
-      --border: #e2e8f0;
-      --danger: #dc2626;
+      color-scheme: dark;
+      --background: #101714;
+      --panel: #17211d;
+      --inset: #111a16;
+      --border: #2b3b32;
+      --ink: #edf5ef;
+      --muted: #a4b7aa;
+      --accent: #9af4bf;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--background);
     }
 
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: linear-gradient(135deg, #eef4ff, var(--bg));
-      color: var(--text);
-      padding: 28px 14px;
-    }
-
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      letter-spacing: -0.04em;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .grid {
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1120px, calc(100% - 64px)); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--border); }
+    .masthead .wrap { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: .9rem; font-weight: 650; }
+    .brand-mark {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #12271b;
     }
-
-    .card {
-      background: rgba(255, 255, 255, 0.9);
+    .source { color: var(--muted); font-size: .8rem; }
+    main.wrap { padding-block: 35px 48px; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2.15rem, 5vw, 3.65rem); line-height: 1.03; letter-spacing: -.045em; font-weight: 680; }
+    h2 { font-size: 1.125rem; letter-spacing: -.02em; }
+    .intro, .panel-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; }
+    .intro { margin-bottom: 22px; }
+    .subtitle { color: var(--muted); font-size: .875rem; margin-top: 8px; line-height: 1.45; }
+    .control { display: grid; gap: 6px; min-width: 165px; font-size: .8rem; color: var(--muted); }
+    select, button { font: inherit; }
+    select, button {
       border: 1px solid var(--border);
-      border-radius: 20px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      background: var(--inset);
+      color: var(--ink);
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: .875rem;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    :disabled { opacity: .6; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat, .panel { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+    .stat { padding: 13px 17px 15px; }
+    .stat dt { font-size: .8rem; color: var(--muted); }
+    .stat dd { margin-top: 5px; font-size: clamp(1.35rem, 3vw, 2rem); font-variant-numeric: tabular-nums; letter-spacing: -.045em; font-weight: 650; }
+    .stat .unit { font-size: .55em; color: var(--muted); margin-left: 3px; }
+    .stat:nth-child(2) dd { color: var(--accent); }
+    .panel + .panel { margin-top: 16px; }
+    .panel-heading { padding: 17px 20px; }
+    .chart-panel .panel-heading { align-items: center; }
+    .ranges {
+      display: flex;
+      gap: 3px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin: 0;
+      padding: 3px;
+      background: var(--inset);
+    }
+    .sr-only, .ranges input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
       overflow: hidden;
-    }
-
-    .stat {
-      padding: 18px;
-    }
-
-    .label {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-
-    .value {
-      font-size: 1.7rem;
-      font-weight: 800;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    input, select {
-      flex: 1;
-      min-width: 190px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 13px;
-      font: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
-    .chart-card {
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .chart-title {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      align-items: baseline;
-      margin-bottom: 12px;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    svg {
-      width: 100%;
-      height: 260px;
-      display: block;
-    }
-
-    .table-scroll {
-      max-height: 620px;
-      overflow: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      padding: 14px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
+      clip-path: inset(50%);
       white-space: nowrap;
     }
+    .ranges label { cursor: pointer; display: block; border-radius: 6px; padding: 7px 12px; font-size: .8rem; color: var(--muted); }
+    .ranges input:checked + label { background: var(--accent); color: #12271b; font-weight: 650; }
+    .ranges input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ranges:disabled label { cursor: default; }
+    .chart-body { padding: 0 15px 12px; position: relative; }
+    #chart { display: block; width: 100%; height: 264px; }
+    #chart text { fill: var(--muted); font: 11px var(--mono); }
+    .grid-line { stroke: var(--border); }
+    .plot-point { cursor: crosshair; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0 20px 15px; color: var(--muted); font-size: .8rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 8px; height: 8px; border-radius: 50%; }
+    .chart-message { min-height: 180px; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
+    .table-scroll { overflow: auto; max-height: 540px; border-top: 1px solid var(--border); border-radius: 0 0 14px 14px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; }
+    th, td { padding: 10px 20px; white-space: nowrap; border-bottom: 1px solid var(--border); font-size: .875rem; }
+    th { position: sticky; top: 0; z-index: 1; background: var(--inset); color: var(--muted); font-weight: 550; font-size: .75rem; }
+    td:first-child { font: .78rem var(--mono); color: var(--muted); }
+    th:last-child, td:last-child { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #1d2b24; }
+    .temp { display: inline-block; min-width: 66px; padding: 4px 8px; border-radius: 6px; background: #253b30; color: var(--accent); font: .78rem var(--mono); text-align: center; }
+    .status { padding: 20px; text-align: center; color: var(--muted); }
+    .status button { margin: 10px auto 0; display: block; cursor: pointer; }
+    .error { color: #ffb6ad; }
 
-    th {
-      position: sticky;
-      top: 0;
-      background: #f8fafc;
-      color: var(--muted);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      z-index: 1;
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 32px); }
+      main.wrap { padding-top: 24px; }
+      .intro, .chart-panel .panel-heading { align-items: start; flex-direction: column; }
+      .intro .control { width: 100%; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel-heading { padding: 14px; }
+      .chart-body { padding-inline: 5px; }
+      #chart { height: 216px; }
+      table { table-layout: fixed; }
+      th, td { padding-inline: 8px; }
+      th { white-space: normal; }
+      th:first-child { width: 36%; }
+      th:last-child { width: 32%; }
+      td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+      td time span { display: block; margin-top: 3px; }
+      .table-panel .control { min-width: 0; }
     }
 
-    .temp {
-      display: inline-flex;
-      min-width: 74px;
-      justify-content: center;
-      padding: 7px 11px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 800;
-    }
-
-    .status {
-      padding: 26px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .error { color: var(--danger); }
-
-    footer {
-      margin-top: 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
+    @media (max-width: 380px) {
+      .table-panel .panel-heading { align-items: start; flex-direction: column; }
+      .table-panel .control { width: 100%; }
+      .ranges label { padding-inline: 9px; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>City Temperature Tracker</h1>
-      <p class="subtitle">UTC temperature history powered by <strong>OpenWeatherMap</strong>.</p>
-    </header>
-
-    <section id="stats" class="grid"></section>
-
-    <section class="card toolbar">
-      <select id="locationFilter" aria-label="Filter by location">
-        <option value="all">All locations</option>
-      </select>
-      <select id="sort">
-        <option value="date-desc">Newest first</option>
-        <option value="date-asc">Oldest first</option>
-        <option value="temp-desc">Highest temperature</option>
-        <option value="temp-asc">Lowest temperature</option>
-        <option value="location-asc">Location A-Z</option>
-      </select>
-    </section>
-
-    <section class="card chart-card">
-      <div class="chart-title">
-        <div>
-          <strong>Temperature evolution</strong>
-          <div style="font-size:0.82rem;color:#64748b;margin-top:4px;">
-            Explore temperature trends over the last week, month, year, or across the full dataset.
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <select id="rangeFilter" style="min-width:auto;padding:8px 12px;font-size:0.9rem;">
-            <option value="week">Week</option>
-            <option value="month">Month</option>
-            <option value="year">Year</option>
-            <option value="all" selected>All</option>
-          </select>
-          <span id="chartHint">°C over time</span>
-        </div>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l5-5 4 3 8-8m-5 0h5v5" /></svg>
+        </span>
+        Temperature tracker
       </div>
-      <svg id="chart" viewBox="0 0 900 260" role="img" aria-label="Temperature evolution chart"></svg>
+      <span class="source">OpenWeatherMap</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">City temperature history</h1>
+        <p id="latest" class="subtitle">Historical temperature readings · UTC</p>
+      </div>
+      <label class="control">
+        Location
+        <select id="location" disabled><option value="">All locations</option></select>
+      </label>
     </section>
 
-    <section class="card table-scroll">
-      <div id="status" class="status">Loading data...</div>
-      <table id="table" hidden>
-        <thead>
-          <tr>
-            <th>Date UTC</th>
-            <th>Location</th>
-            <th>Temperature</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+    <dl class="stats" aria-label="Temperature statistics for all dates">
+      <div class="stat"><dt>Readings</dt><dd id="count">—</dd></div>
+      <div class="stat"><dt>Average</dt><dd id="average">—</dd></div>
+      <div class="stat"><dt>Highest</dt><dd id="highest">—</dd></div>
+      <div class="stat"><dt>Lowest</dt><dd id="lowest">—</dd></div>
+    </dl>
+
+    <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="chart-title">Temperature trend</h2>
+          <p id="chart-period" class="subtitle" aria-live="polite">Readings in °C</p>
+        </div>
+        <fieldset id="ranges" class="ranges" disabled>
+          <legend class="sr-only">Chart time range ending at the latest reading</legend>
+          <input type="radio" name="range" id="week" value="week"><label for="week">Week</label>
+          <input type="radio" name="range" id="month" value="month"><label for="month">Month</label>
+          <input type="radio" name="range" id="year" value="year"><label for="year">Year</label>
+          <input type="radio" name="range" id="all" value="all" checked><label for="all">All time</label>
+        </fieldset>
+      </div>
+      <div class="chart-body" id="chart-body">
+        <svg id="chart" role="img" aria-labelledby="chart-title chart-period" hidden></svg>
+        <p id="chart-message" class="chart-message">Loading chart…</p>
+      </div>
+      <div id="legend" class="legend" hidden></div>
     </section>
 
+    <section class="panel table-panel" aria-labelledby="table-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="table-title">Reading history</h2>
+          <p id="table-count" class="subtitle">All dates for the selected location</p>
+        </div>
+        <label class="control">
+          Sort by
+          <select id="sort" disabled>
+            <option value="date-desc">Newest first</option>
+            <option value="date-asc">Oldest first</option>
+            <option value="temp-desc">Highest temperature</option>
+            <option value="temp-asc">Lowest temperature</option>
+            <option value="location-asc">Location A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-scroll" id="table-scroll" role="region" aria-labelledby="table-title" tabindex="0" hidden>
+        <table>
+          <thead><tr><th scope="col">Date and time (UTC)</th><th scope="col">Location</th><th scope="col">Temperature</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="status" id="status">
+        <p id="status-message" role="status">Loading temperature readings…</p>
+        <button id="retry" type="button" hidden>Try again</button>
+      </div>
+    </section>
   </main>
 
   <script>
-    const JSON_FILE = "https://raw.githubusercontent.com/botacatalin/city-temperature-tracker/main/temperatures.json";
-    const stats = document.getElementById("stats");
-    const status = document.getElementById("status");
-    const table = document.getElementById("table");
-    const rows = document.getElementById("rows");
-    const locationFilter = document.getElementById("locationFilter");
-    const sort = document.getElementById("sort");
-    const chart = document.getElementById("chart");
-    const chartHint = document.getElementById("chartHint");
-    const rangeFilter = document.getElementById("rangeFilter");
-
+    const remoteData = "https://raw.githubusercontent.com/botacatalin/city-temperature-tracker/main/temperatures.json";
+    const localData = "temperatures.json";
+    const get = (id) => document.getElementById(id);
+    const locationFilter = get("location");
+    const sort = get("sort");
+    const ranges = get("ranges");
+    const chart = get("chart");
+    const chartBody = get("chart-body");
+    const chartMessage = get("chart-message");
+    const chartPeriod = get("chart-period");
+    const legend = get("legend");
+    const tableScroll = get("table-scroll");
+    const status = get("status");
+    const statusMessage = get("status-message");
+    const retry = get("retry");
+    const dateFormat = new Intl.DateTimeFormat("en", {
+      timeZone: "UTC", day: "numeric", month: "short", year: "numeric"
+    });
+    const timeFormat = new Intl.DateTimeFormat("en", {
+      timeZone: "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
+    const tickFormat = new Intl.DateTimeFormat("en", {
+      timeZone: "UTC", day: "numeric", month: "short"
+    });
+    const countFormat = new Intl.NumberFormat("en");
+    const colors = ["#9af4bf", "#a8c9ff", "#ffcb91", "#d9b8ff", "#ffaab2", "#99e4eb"];
     let data = [];
+    let selected = [];
+    let plotted = [];
 
-    fetch(JSON_FILE, { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Could not load temperature data from GitHub.");
-        return res.json();
-      })
-      .then((json) => {
-        data = Array.isArray(json) ? json.map(cleanRecord).filter(Boolean) : [];
-        populateLocationFilter();
-        render();
-      })
-      .catch((err) => {
-        status.innerHTML = `<span class="error">${escapeHtml(err.message)}</span>`;
-      });
+    async function fetchReadings(url) {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("Temperature data request failed");
+      const json = await response.json();
+      if (!Array.isArray(json)) throw new Error("Invalid temperature dataset");
+      const readings = json.map(cleanRecord).filter(Boolean);
+      if (json.length && !readings.length) throw new Error("Invalid temperature readings");
+      return readings;
+    }
+
+    async function load() {
+      retry.hidden = true;
+      statusMessage.classList.remove("error");
+      statusMessage.textContent = "Loading temperature readings…";
+      chartMessage.textContent = "Loading chart…";
+
+      try {
+        // Keep the live feed on GitHub Pages and use the checkout on local servers.
+        const useLiveFeed = location.hostname.endsWith(".github.io") || location.protocol === "file:";
+        const [primary, fallback] = useLiveFeed ? [remoteData, localData] : [localData, remoteData];
+        data = (await fetchReadings(primary).catch(() => fetchReadings(fallback)))
+          .sort((a, b) => a.time - b.time);
+      } catch {
+        statusMessage.textContent = "Temperature readings could not be loaded.";
+        statusMessage.classList.add("error");
+        chartMessage.textContent = "Chart unavailable.";
+        retry.hidden = false;
+        return;
+      }
+
+      const locations = [...new Set(data.map((item) => item.location))].sort((a, b) => a.localeCompare(b));
+      locationFilter.append(...locations.map((name) => new Option(name, name)));
+      locationFilter.value = locations.includes("Cluj-Napoca") ? "Cluj-Napoca" : "";
+      for (const control of [locationFilter, sort, ranges]) control.disabled = !data.length;
+      renderLocation();
+    }
 
     function cleanRecord(item) {
-      if (!item || !item.date || !item.location || item.temperature === undefined) return null;
+      if (!item || typeof item.location !== "string" || !item.location.trim() || typeof item.date !== "string") return null;
+      if (typeof item.temperature !== "number" && (typeof item.temperature !== "string" || !item.temperature.trim())) return null;
+      const time = Date.parse(item.date);
+      const temperature = Number(item.temperature);
+      if (!Number.isFinite(time) || !Number.isFinite(temperature)) return null;
+      return { time, location: item.location, temperature };
+    }
 
-      return {
-        date: item.date,
-        location: String(item.location),
-        temperature: Number(item.temperature),
-        unit: item.unit || "celsius",
+    function formatUTC(time) {
+      return `${dateFormat.format(time)}, ${timeFormat.format(time)} UTC`;
+    }
+
+    function formatTemp(temperature) {
+      return `${temperature.toFixed(1)} °C`;
+    }
+
+    function readingCount(length) {
+      return `${countFormat.format(length)} ${length === 1 ? "reading" : "readings"}`;
+    }
+
+    function renderLocation() {
+      selected = locationFilter.value ? data.filter((item) => item.location === locationFilter.value) : data;
+      const newest = selected.at(-1)?.time;
+      get("latest").textContent = newest === undefined ? "Historical temperature readings · UTC" : `Latest reading · ${formatUTC(newest)}`;
+      renderStats();
+      updateChartRange();
+      renderTable();
+    }
+
+    function renderStats() {
+      let sum = 0;
+      let min = Infinity;
+      let max = -Infinity;
+      for (const { temperature } of selected) {
+        sum += temperature;
+        min = Math.min(min, temperature);
+        max = Math.max(max, temperature);
+      }
+
+      get("count").textContent = countFormat.format(selected.length);
+      for (const [id, value] of [["average", sum / selected.length], ["highest", max], ["lowest", min]]) {
+        const unit = document.createElement("span");
+        unit.className = "unit";
+        unit.textContent = " °C";
+        get(id).replaceChildren(...(selected.length ? [value.toFixed(1), unit] : ["—"]));
+      }
+    }
+
+    function renderTable() {
+      const order = {
+        "date-asc": (a, b) => a.time - b.time,
+        "date-desc": (a, b) => b.time - a.time,
+        "temp-asc": (a, b) => a.temperature - b.temperature || b.time - a.time,
+        "temp-desc": (a, b) => b.temperature - a.temperature || b.time - a.time,
+        "location-asc": (a, b) => a.location.localeCompare(b.location) || b.time - a.time
       };
-    }
-
-    function populateLocationFilter() {
-      const locations = [...new Set(data.map((item) => item.location))].sort((a, b) => a.localeCompare(b));
-
-      locationFilter.innerHTML = `
-        <option value="all">All locations</option>
-        ${locations.map((location) => `<option value="${escapeHtml(location)}">${escapeHtml(location)}</option>`).join("")}
-      `;
-
-      if (locations.includes("Cluj-Napoca")) {
-        locationFilter.value = "Cluj-Napoca";
+      const items = [...selected].sort(order[sort.value]);
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        const row = fragment.appendChild(document.createElement("tr"));
+        const timestamp = row.insertCell().appendChild(document.createElement("time"));
+        timestamp.dateTime = new Date(item.time).toISOString();
+        timestamp.append(dateFormat.format(item.time), " ");
+        timestamp.appendChild(document.createElement("span")).textContent = `${timeFormat.format(item.time)} UTC`;
+        row.insertCell().textContent = item.location;
+        const temperature = row.insertCell().appendChild(document.createElement("span"));
+        temperature.className = "temp";
+        temperature.textContent = formatTemp(item.temperature);
       }
+
+      get("rows").replaceChildren(fragment);
+      get("table-count").textContent = `${readingCount(items.length)} · All dates`;
+      tableScroll.hidden = !items.length;
+      tableScroll.scrollTop = 0;
+      status.hidden = Boolean(items.length);
+      if (!items.length) statusMessage.textContent = "No temperature readings available.";
     }
 
-    function render() {
-      const selectedLocation = locationFilter.value;
-      const filtered = data
-        .filter((item) => selectedLocation === "all" || item.location === selectedLocation)
-        .sort(sortRecords);
-
-      const chartData = filterByRange(filtered)
-        .slice()
-        .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-      renderStats(filtered);
-      renderChart(chartData);
-      renderTable(filtered);
+    function rangeStart(time, range) {
+      const start = new Date(time);
+      if (range === "week") start.setUTCDate(start.getUTCDate() - 7);
+      if (range === "month" || range === "year") {
+        const day = start.getUTCDate();
+        start.setUTCDate(1);
+        start.setUTCMonth(start.getUTCMonth() - (range === "month" ? 1 : 12));
+        const endOfMonth = new Date(start);
+        endOfMonth.setUTCMonth(endOfMonth.getUTCMonth() + 1, 0);
+        start.setUTCDate(Math.min(day, endOfMonth.getUTCDate()));
+      }
+      return start.getTime();
     }
 
-    function sortRecords(a, b) {
-      if (sort.value === "date-asc") return new Date(a.date) - new Date(b.date);
-      if (sort.value === "date-desc") return new Date(b.date) - new Date(a.date);
-      if (sort.value === "temp-asc") return a.temperature - b.temperature;
-      if (sort.value === "temp-desc") return b.temperature - a.temperature;
-      if (sort.value === "location-asc") return a.location.localeCompare(b.location);
-      return 0;
+    function updateChartRange() {
+      const range = ranges.querySelector(":checked").value;
+      const newest = selected.at(-1)?.time;
+      const start = range === "all" ? -Infinity : rangeStart(newest, range);
+      plotted = selected.filter((item) => item.time >= start);
+
+      if (plotted.length) {
+        const first = dateFormat.format(plotted[0].time);
+        const last = dateFormat.format(newest);
+        chartPeriod.textContent = `${first === last ? first : `${first} – ${last}`} · ${readingCount(plotted.length)}`;
+      } else {
+        chartPeriod.textContent = "Readings in °C";
+      }
+
+      chart.toggleAttribute("hidden", !plotted.length);
+      chartMessage.hidden = Boolean(plotted.length);
+      chartMessage.textContent = "No readings in this range.";
+      renderChart();
     }
 
-    function renderStats(items) {
-      const temps = items.map((item) => item.temperature).filter(Number.isFinite);
-      const avg = temps.length ? temps.reduce((sum, temp) => sum + temp, 0) / temps.length : null;
-      const max = temps.length ? Math.max(...temps) : null;
-      const min = temps.length ? Math.min(...temps) : null;
-
-      stats.innerHTML = `
-        ${statCard("Records", items.length)}
-        ${statCard("Average", formatTemp(avg))}
-        ${statCard("Highest", formatTemp(max))}
-        ${statCard("Lowest", formatTemp(min))}
-      `;
+    function svgElement(parent, name, attributes, content) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+      if (content !== undefined) element.textContent = content;
+      return parent.appendChild(element);
     }
 
-    function statCard(label, value) {
-      return `
-        <article class="card stat">
-          <div class="label">${label}</div>
-          <div class="value">${value}</div>
-        </article>
-      `;
-    }
-
-    function renderTable(items) {
-      if (!items.length) {
-        table.hidden = true;
-        status.hidden = false;
-        status.textContent = "No records found.";
+    function renderChart() {
+      if (!plotted.length) {
+        legend.hidden = true;
         return;
       }
 
-      rows.innerHTML = items.map((item) => `
-        <tr>
-          <td>${formatUTC(item.date)}</td>
-          <td>${escapeHtml(item.location)}</td>
-          <td><span class="temp">${formatTemp(item.temperature)}</span></td>
-        </tr>
-      `).join("");
-
-      status.hidden = true;
-      table.hidden = false;
-    }
-
-    function filterByRange(items) {
-      const mode = rangeFilter.value;
-
-      if (mode === "all") return items;
-
-      const now = new Date();
-      const limit = new Date();
-
-      if (mode === "week") {
-        limit.setDate(now.getDate() - 7);
-      } else if (mode === "month") {
-        limit.setMonth(now.getMonth() - 1);
-      } else if (mode === "year") {
-        limit.setFullYear(now.getFullYear() - 1);
+      const width = chart.clientWidth;
+      const height = chart.clientHeight;
+      if (!width || !height) return;
+      const left = 44;
+      const right = width - 18;
+      const top = 14;
+      const bottom = height - 31;
+      const first = plotted[0].time;
+      const last = plotted.at(-1).time;
+      let min = Infinity;
+      let max = -Infinity;
+      const series = new Map();
+      for (const item of plotted) {
+        min = Math.min(min, item.temperature);
+        max = Math.max(max, item.temperature);
+        if (!series.has(item.location)) series.set(item.location, []);
+        series.get(item.location).push(item);
       }
 
-      return items.filter((item) => new Date(item.date) >= limit);
-    }
+      const step = Math.max(1, Math.ceil((max - min) / 4));
+      const low = Math.floor(min / step) * step - (min === max ? step : 0);
+      const high = Math.ceil(max / step) * step + (min === max ? step : 0);
+      const x = (time) => first === last ? (left + right) / 2 : left + (time - first) / (last - first) * (right - left);
+      const y = (temperature) => bottom - (temperature - low) / (high - low) * (bottom - top);
 
-    function renderChart(items) {
-      chart.innerHTML = "";
-      const points = items.filter((item) => Number.isFinite(item.temperature));
-
-      if (points.length < 2) {
-        chartHint.textContent = "Add at least 2 records to show a trend";
-        chart.innerHTML = `<text x="450" y="135" text-anchor="middle" fill="#64748b">Not enough data for chart</text>`;
-        return;
+      chart.replaceChildren();
+      chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      for (let temperature = low; temperature <= high; temperature += step) {
+        const level = y(temperature);
+        svgElement(chart, "line", { x1: left, x2: right, y1: level, y2: level, class: "grid-line" });
+        svgElement(chart, "text", { x: left - 8, y: level + 4, "text-anchor": "end" }, `${temperature}°C`);
       }
 
-      chartHint.textContent = `${points.length} readings`;
+      if (first === last) {
+        svgElement(chart, "text", { x: x(first), y: height - 10, "text-anchor": "middle" }, tickFormat.format(first));
+      } else {
+        const intervals = width < 500 ? 2 : 5;
+        const labels = last - first < 86400000 ? timeFormat : tickFormat;
+        const used = new Set();
+        for (let index = 0; index <= intervals; index++) {
+          const time = first + (last - first) * index / intervals;
+          const label = labels.format(time);
+          if (used.has(label)) continue;
+          used.add(label);
+          const anchor = index === 0 ? "start" : index === intervals ? "end" : "middle";
+          svgElement(chart, "text", { x: x(time), y: height - 10, "text-anchor": anchor }, label);
+        }
+      }
 
-      const width = 900;
-      const height = 260;
-      const pad = 34;
-      const minTemp = Math.min(...points.map((p) => p.temperature));
-      const maxTemp = Math.max(...points.map((p) => p.temperature));
-      const range = maxTemp - minTemp || 1;
+      const defs = svgElement(chart, "defs", {});
+      const fragment = document.createDocumentFragment();
+      const names = [...series.keys()].sort((a, b) => a.localeCompare(b));
+      const pointLayers = [];
+      names.forEach((name, index) => {
+        const color = colors[index % colors.length];
+        const points = series.get(name);
+        const coordinates = points.map((point) => `${x(point.time)},${y(point.temperature)}`).join(" ");
+        if (names.length === 1 && points.length > 1 && first !== last) {
+          const gradient = svgElement(defs, "linearGradient", { id: "area-fill", x2: "0%", y2: "100%" });
+          svgElement(gradient, "stop", { offset: "0%", "stop-color": color, "stop-opacity": ".22" });
+          svgElement(gradient, "stop", { offset: "100%", "stop-color": color, "stop-opacity": ".02" });
+          svgElement(chart, "polygon", { points: `${left},${bottom} ${coordinates} ${right},${bottom}`, fill: "url(#area-fill)" });
+        }
+        if (points.length > 1) {
+          svgElement(chart, "polyline", {
+            points: coordinates, fill: "none", stroke: color, "stroke-width": 2.3,
+            "stroke-linecap": "round", "stroke-linejoin": "round"
+          });
+        }
 
-      const x = (index) => pad + (index / (points.length - 1)) * (width - pad * 2);
-      const y = (temp) => height - pad - ((temp - minTemp) / range) * (height - pad * 2);
-
-      const path = points
-        .map((point, index) => `${index === 0 ? "M" : "L"} ${x(index)} ${y(point.temperature)}`)
-        .join(" ");
-
-      chart.innerHTML = `
-        <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#cbd5e1" />
-        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height - pad}" stroke="#cbd5e1" />
-        <text x="${pad}" y="22" fill="#64748b" font-size="13">${formatTemp(maxTemp)}</text>
-        <text x="${pad}" y="${height - 8}" fill="#64748b" font-size="13">${formatTemp(minTemp)}</text>
-        <path d="${path}" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-        ${points.map((point, index) => `
-          <circle cx="${x(index)}" cy="${y(point.temperature)}" r="5" fill="#2563eb">
-            <title>${formatUTC(point.date)} — ${formatTemp(point.temperature)}</title>
-          </circle>
-        `).join("")}
-      `;
-    }
-
-    function formatTemp(value) {
-      return Number.isFinite(value) ? `${value.toFixed(1)}°C` : "—";
-    }
-
-    function formatUTC(value) {
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return escapeHtml(value);
-
-      return date.toLocaleString(undefined, {
-        timeZone: "UTC",
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZoneName: "short"
+        pointLayers.push({ points, color });
+        const key = fragment.appendChild(document.createElement("span"));
+        key.appendChild(document.createElement("i")).style.backgroundColor = color;
+        key.append(name);
       });
+
+      for (const { points, color } of pointLayers) {
+        for (const point of points) {
+          const target = svgElement(chart, "circle", {
+            cx: x(point.time), cy: y(point.temperature), r: points.length <= 31 ? 3.2 : 1.5,
+            fill: color, stroke: "transparent", "stroke-width": 10, "pointer-events": "all", class: "plot-point"
+          });
+          svgElement(target, "title", {}, `${point.location} · ${formatUTC(point.time)} · ${formatTemp(point.temperature)}`);
+        }
+      }
+
+      legend.replaceChildren(fragment);
+      legend.hidden = false;
     }
 
-    function escapeHtml(value) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    locationFilter.addEventListener("change", render);
-    sort.addEventListener("change", render);
-    rangeFilter.addEventListener("change", render);
+    locationFilter.addEventListener("change", renderLocation);
+    sort.addEventListener("change", renderTable);
+    ranges.addEventListener("change", updateChartRange);
+    retry.addEventListener("click", load);
+    new ResizeObserver(renderChart).observe(chartBody);
+    load();
   </script>
 </body>
 </html>

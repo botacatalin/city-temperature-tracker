@@ -916,5 +916,11 @@
     "location": "Cluj-Napoca",
     "temperature": 1.71,
     "unit": "celsius"
+  },
+  {
+    "date": "2026-12-25T04:00:29.000Z",
+    "location": "Cluj-Napoca",
+    "temperature": 2.71,
+    "unit": "celsius"
   }
 ]
